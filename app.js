@@ -169,10 +169,30 @@
     if (!/^[\w.-]+\.workers\.dev\/[\w-]{16,}$/.test(c)) return;
     mem.set('turni-cal', c);
     const u = new URL(location.href); if (u.searchParams.get('c') !== c) { u.searchParams.set('c', c); history.replaceState(null, '', u); }
-    const w = c.replace('/', '/cal/') + '.ics';
+    // codice casuale di questo dispositivo: serve solo per la spunta verde
+    const q = new URLSearchParams(location.search).get('d'), nuovo = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+    let d = /^[a-f0-9]{32}$/.test(q) ? q : mem.get('turni-disp'), fino = 0, timer;
+    const mio = d || nuovo, w = c.replace('/', '/cal/') + '.ics?d=' + mio;
+    const ricorda = () => { d = mio; mem.set('turni-disp', d); const u = new URL(location.href); u.searchParams.set('d', d); history.replaceState(null, '', u); };
+    const esito = quando => {
+      const ok = quando && Date.now() - quando < 21 * 864e5; // tre settimane senza scaricarlo: non è più iscritto
+      $('cal-ok').hidden = !ok; $('cal-apple').textContent = ok ? 'Collega di nuovo' : 'Collega al Calendario Apple'; $('cal-apple').className = ok ? 'secondo' : '';
+      if (ok) { fino = 0; $('cal-esito').textContent = 'Ultimo aggiornamento del calendario: ' + new Date(quando).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '.'; }
+      else if (quando) $('cal-esito').textContent = 'Il calendario non si aggiorna da più di tre settimane: collegalo di nuovo.';
+    };
+    const controlla = async () => {
+      clearTimeout(timer);
+      if (!d || document.hidden) return;
+      try { const r = await fetch(`https://${c.replace('/', '/stato/')}?d=${d}`, { cache: 'no-store', credentials: 'omit' }); if (r.ok) esito((await r.json()).quando); } catch { /* senza rete resta com'è */ }
+      if (Date.now() < fino) timer = setTimeout(controlla, 4000);
+    };
+    $('cal-apple').addEventListener('click', () => { ricorda(); fino = Date.now() + 180e3; if ($('cal-ok').hidden) $('cal-esito').textContent = 'Conferma l’iscrizione nel Calendario, poi torna qui: comparirà la spunta verde.'; timer = setTimeout(controlla, 4000); });
+    document.addEventListener('visibilitychange', controlla);
+    if (d) ricorda();
+    controlla();
     $('cal-chi').textContent = C.nomeBello(CHI);
     $('calendario').hidden = false; $('cal-apple').href = 'webcal://' + w;
-    $('cal-copia').addEventListener('click', async () => { try { await navigator.clipboard.writeText('https://' + w); $('cal-esito').textContent = 'Link copiato.'; } catch { $('cal-esito').textContent = 'https://' + w; } });
+    $('cal-copia').addEventListener('click', async () => { ricorda(); try { await navigator.clipboard.writeText('https://' + w); $('cal-esito').textContent = 'Link copiato.'; } catch { $('cal-esito').textContent = 'https://' + w; } });
   }
 
   // ---- avvio

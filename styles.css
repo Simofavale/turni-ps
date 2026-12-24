@@ -67,6 +67,8 @@ section h2{font-size:22px;letter-spacing:-.01em}
 
 #calendario{border-top:1px solid var(--linea);padding-top:24px}#calendario p{margin-top:8px}
 .azioni{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.azioni a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}#cal-esito{overflow-wrap:anywhere}
+#calendario #cal-ok{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px 10px 14px;border-radius:12px;background:#17803d;color:#fff;font-weight:700}
+.azioni a.secondo{background:var(--fondo);color:var(--ink)}
 
 #riepilogo{border-top:1px solid var(--linea);padding-top:24px}
 #riepilogo dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:18px 14px;margin:16px 0 0}
