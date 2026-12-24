@@ -67,11 +67,10 @@
     if (!mese) { const m = g.slice(0, 7); mese = prox ? prox.data.slice(0, 7) : m < primo ? primo : m > fine ? fine : m; }
     testata(t, prox, g); avvisi(); modifiche(g);
     const tm = t.filter(x => x.data.startsWith(mese));
-    if (!['tutti', 'condivisi'].includes(filtro) && !tm.some(x => x.con.some(n => C.chiave(n) === filtro))) filtro = 'tutti';
     const rip = C.riposi(dati.giorni, CHI).filter(s => s.startsWith(mese));
     griglia(tm, rip, g, primo, fine); filtri(tm); agenda(tm, rip, g); riepilogo(tm, rip);
   }
-  const passa = x => filtro === 'tutti' || (filtro === 'condivisi' ? x.con.length > 0 : x.con.some(n => C.chiave(n) === filtro));
+  const passa = x => filtro === 'tutti' || (filtro === 'condivisi') === x.con.length > 0;
   const insieme = c => c.length ? 'Con ' + nomi(c) : 'Nessun altro in turno';
 
   function testata(t, p, g) {
@@ -113,7 +112,7 @@
     $('griglia').replaceChildren(...celle);
   }
   function filtri(tm) {
-    const voci = [['tutti', 'Tutti'], ['condivisi', 'Condivisi'], ...C.riepilogo(tm).con.map(x => [C.chiave(x.nome), 'Con ' + x.nome])];
+    const voci = [['tutti', 'Tutti'], ['condivisi', 'Condivisi'], ['sola', 'Sola']];
     $('filtri').hidden = !tm.length;
     $('filtri').replaceChildren(...voci.map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(filtro === k), su: () => { filtro = k; mostra(); $('filtri').querySelector('[aria-pressed=true]').focus(); } }, n)));
   }
@@ -132,7 +131,7 @@
         el('span', { class: 'quando' }, el('b', {}, String(+s.slice(8))), el('small', {}, GIORNI[C.giornoSett(s)])),
         el('span', { class: 'cose' }, v.filter(x => x.data === s).map(x => el('span', { class: 'turno f' + x.fascia }, el('b', {}, `${FASCE[x.fascia]} ${C.orario(x.fascia)}`), el('span', {}, insieme(x.con)))))));
     }
-    if (!v.length) out.push(el('p', { class: 'nota' }, tm.length ? 'Nessun turno condiviso in questo mese.' : `Nessun turno di ${C.nomeBello(CHI)} a ${nomeMese(mese)}.`));
+    if (!v.length) out.push(el('p', { class: 'nota' }, tm.length ? (filtro === 'sola' ? 'Nessun turno da sola in questo mese.' : 'Nessun turno condiviso in questo mese.') : `Nessun turno di ${C.nomeBello(CHI)} a ${nomeMese(mese)}.`));
     $('agenda').replaceChildren(...out);
   }
   function riepilogo(tm, rip) {
@@ -153,13 +152,13 @@
     $('giorno').showModal();
   }
 
-  // ---- calendario a cui iscriversi (lo prepara lo script Google in calendario/)
+  // ---- calendario a cui iscriversi (lo serve Cloudflare, vedi calendario/worker.js)
   function calendario() {
     const c = new URLSearchParams(location.search).get('c') || mem.get('turni-cal') || '';
-    if (!/^[\w-]{30,}$/.test(c)) return;
+    if (!/^[\w.-]+\.workers\.dev\/[\w-]{16,}$/.test(c)) return;
     mem.set('turni-cal', c);
     const u = new URL(location.href); if (u.searchParams.get('c') !== c) { u.searchParams.set('c', c); history.replaceState(null, '', u); }
-    const w = `script.google.com/macros/s/${c}/exec`;
+    const w = c.replace('/', '/cal/') + '.ics';
     $('calendario').hidden = false; $('cal-apple').href = 'webcal://' + w;
     $('cal-copia').addEventListener('click', async () => { try { await navigator.clipboard.writeText('https://' + w); $('cal-esito').textContent = 'Link copiato.'; } catch { $('cal-esito').textContent = 'https://' + w; } });
   }
