@@ -56,6 +56,10 @@ section h2{font-size:22px;letter-spacing:-.01em}
 .turno{border-radius:12px;padding:10px 14px;display:block}
 .turno b{display:block;font-size:19px;line-height:1.25}
 .turno span{font-size:15px}
+.turno.altri{background:var(--fondo)}.turno.altri b{font-size:16px}
+#agenda .oggi small{background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 8px;font-weight:700}
+#passati{width:100%;margin-top:8px}
+.freccia{width:44px;padding:0;font-size:24px;flex:none}#gcorpo .riga h2{text-align:center}
 .nota{color:var(--soft);padding:18px 0}
 
 #griglia em{font-style:normal;font-size:13px;color:var(--soft);width:100%;text-align:center}
@@ -74,9 +78,6 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(480px,
 dialog::backdrop{background:#0008}
 #gcorpo{padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
 #gcorpo h2{font-size:24px;line-height:1.15}#gcorpo h2::first-letter,#agenda .quando small::first-letter{text-transform:uppercase}
-.fascia{border:1px solid var(--linea);border-radius:12px;padding:10px 14px}
-.fascia.suo{border:0}
-.fascia b{display:block}
 .cambio{font-size:15px;color:var(--soft)}
-@media(max-width:600px){#griglia{gap:3px}#griglia button{padding-inline:1px}#griglia i{font-size:12px}#griglia em{font-size:12px;letter-spacing:-.02em}dialog{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}}
+@media(max-width:600px){#filtri{flex-wrap:nowrap;gap:6px}#filtri button{flex:1 1 auto;padding:0 8px;font-size:16px}#griglia{gap:3px}#griglia button{padding-inline:1px}#griglia i{font-size:12px}#griglia em{font-size:12px;letter-spacing:-.02em}dialog{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}}
 @media(min-width:860px){#corpo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 48px}#riepilogo{grid-column:1/-1}#lista{grid-column:2;grid-row:1/span 2}#mese,#calendario{grid-column:1}#corpo{grid-template-rows:auto 1fr}#griglia button{min-height:76px}}
