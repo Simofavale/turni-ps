@@ -65,8 +65,6 @@ section h2{font-size:22px;letter-spacing:-.01em}
 .freccia{width:44px;padding:0;font-size:24px;flex:none}#gcorpo .riga h2{text-align:center}
 .nota{color:var(--soft);padding:18px 0}
 
-#griglia em{font-style:normal;font-size:13px;color:var(--soft);width:100%;text-align:center}
-#agenda .riposo{border-top:1px solid var(--linea);padding:12px 0 12px 78px;color:var(--soft)}#agenda .riposo b{color:var(--ink)}
 
 #calendario{padding:calc(14px + env(safe-area-inset-top)) 18px 24px max(18px,env(safe-area-inset-left))}#calendario p{margin-top:8px}
 .azioni{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.azioni a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}#cal-esito{overflow-wrap:anywhere}
@@ -84,6 +82,6 @@ dialog::backdrop{background:#0008}
 #gcorpo{padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
 #gcorpo h2{font-size:24px;line-height:1.15}#gcorpo h2::first-letter,#agenda .quando small::first-letter{text-transform:uppercase}
 .cambio{font-size:15px;color:var(--soft)}
-@media(max-width:600px){#filtri{flex-wrap:nowrap;gap:6px}#filtri button{flex:1 1 auto;padding:0 8px;font-size:16px}#griglia{gap:3px}#griglia button{padding-inline:1px}#griglia i{font-size:12px}#griglia .nomi{font-size:10px;line-height:13px;padding:1px 2px;letter-spacing:-.03em}#griglia .suo{padding-inline:4px}#griglia em{font-size:12px;letter-spacing:-.02em}dialog{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}}
+@media(max-width:600px){#filtri{flex-wrap:nowrap;gap:6px}#filtri button{flex:1 1 auto;padding:0 8px;font-size:16px}#griglia{gap:3px}#griglia button{padding-inline:1px}#griglia i{font-size:12px}#griglia .nomi{font-size:10px;line-height:13px;padding:1px 2px;letter-spacing:-.03em}#griglia .suo{padding-inline:4px}dialog{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}}
 @media(min-width:860px){#corpo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 48px}#riepilogo{grid-column:1/-1}#lista{grid-column:2;grid-row:1}#mese{grid-column:1}#griglia button{min-height:76px}}
 #menu{margin:0;width:min(360px,88%);height:100dvh;max-height:none;border-radius:0 20px 20px 0}

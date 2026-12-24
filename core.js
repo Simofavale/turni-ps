@@ -136,12 +136,6 @@
     return { prima: cella(a), dopo: cella(b) };
   }
 
-  // Giorni senza turni, solo nei mesi in cui la persona compare (altrimenti non è riposo: non è nel foglio)
-  function riposi(giorni, chi) {
-    const t = turni(giorni, chi), lavora = new Set(t.map(x => x.data)), mesi = new Set(t.map(x => x.data.slice(0, 7)));
-    return Object.keys(giorni).sort().filter(s => mesi.has(s.slice(0, 7)) && !lavora.has(s) && giorni[s].some(c => c.length));
-  }
-
   // Calendario iCalendar: solo i turni, con orario
   function ics(giorni, chi, adesso) {
     const g = s => s.replace(/-/g, ''), testo = s => s.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
@@ -201,6 +195,6 @@
     return { tot: t.length, giorni: new Set(t.map(x => x.data)).size, fasce: [0, 1, 2].map(f => t.filter(x => x.fascia === f).length), festivi: t.filter(x => festivo(x.data)).length, condivisi: t.filter(x => x.con.length).length, con: Object.values(con).sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome)) };
   }
 
-  const C = { FASCE, ORE, orario, riposi, ics, MESI, GIORNI, pulisci, chiave, nomeBello, iso, giornoSett, piu, distanza, csv, schede, periodo, leggi, unisci, eLui, refusi, turni, cambi, foto, confronta, festa, festivo, riepilogo, pasqua };
+  const C = { FASCE, ORE, orario, ics, MESI, GIORNI, pulisci, chiave, nomeBello, iso, giornoSett, piu, distanza, csv, schede, periodo, leggi, unisci, eLui, refusi, turni, cambi, foto, confronta, festa, festivo, riepilogo, pasqua };
   if (typeof module !== 'undefined') module.exports = C; else g.C = C;
 })(globalThis);

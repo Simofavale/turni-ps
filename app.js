@@ -67,8 +67,7 @@
     if (!mese) { const m = g.slice(0, 7); mese = prox && filtro !== 'tutti' ? prox.data.slice(0, 7) : m < primo ? primo : m > fine ? fine : m; }
     testata(t, prox, g); avvisi(); modifiche(g);
     const tm = t.filter(x => x.data.startsWith(mese));
-    const rip = C.riposi(dati.giorni, CHI).filter(s => s.startsWith(mese));
-    griglia(tm, rip, g, primo, fine); filtri(); agenda(tm, rip, g, prox); riepilogo(tm, rip);
+    griglia(tm, g, primo, fine); filtri(); agenda(tm, g, prox); riepilogo(tm);
   }
   const insieme = c => c.length ? 'Con ' + nomi(c) : 'Nessun altro in turno';
 
@@ -94,7 +93,7 @@
     $('modifiche').replaceChildren(el('h2', {}, 'Novità dall’ultima volta'), el('ul', {}, d.map(x => el('li', {}, frase[x.tipo](x)))),
       el('button', { type: 'button', su: () => { dati.visto = ora; mem.set(K(), dati); mostra(); } }, 'Ho visto'));
   }
-  function griglia(tm, rip, g, primo, fine) {
+  function griglia(tm, g, primo, fine) {
     $('titolo').textContent = nomeMese(mese);
     $('indietro').disabled = mese <= primo; $('avanti').disabled = mese >= fine;
     $('oggi').hidden = mese === g.slice(0, 7) || g.slice(0, 7) < primo || g.slice(0, 7) > fine;
@@ -103,10 +102,9 @@
     for (let i = 0; i < vuoti; i++) celle.push(el('span'));
     for (let i = 0; i < n; i++) {
       const s = C.piu(inizio, i), suoi = tm.filter(x => x.data === s), c = dati.giorni[s];
-      celle.push(el('button', { type: 'button', class: [C.festivo(s) && 'fest', s === g && 'oggi', !c && 'vuoto', suoi.length && 'suo'].filter(Boolean).join(' '), 'aria-label': `${lunga(s)}${s === g ? ', oggi' : ''}: ${tutti && c ? c.map((a, f) => `${FASCE[f]}, ${a.length ? nomi(a) : 'nessuno'}`).join('; ') : suoi.length ? suoi.map(x => `${FASCE[x.fascia]}, ${insieme(x.con)}`).join('; ') : rip.includes(s) ? 'riposo' : 'nessun turno'}`, su: () => apri(s) },
+      celle.push(el('button', { type: 'button', class: [C.festivo(s) && 'fest', s === g && 'oggi', !c && 'vuoto', suoi.length && 'suo'].filter(Boolean).join(' '), 'aria-label': `${lunga(s)}${s === g ? ', oggi' : ''}: ${tutti && c ? c.map((a, f) => `${FASCE[f]}, ${a.length ? nomi(a) : 'nessuno'}`).join('; ') : suoi.length ? suoi.map(x => `${FASCE[x.fascia]}, ${insieme(x.con)}`).join('; ') : 'nessun turno'}`, su: () => apri(s) },
         el('span', { class: 'num' }, String(i + 1)),
-        tutti ? (c || []).map((a, f) => a.length > 0 && el('i', { class: `f${f} nomi` }, a.map(x => el('span', C.eLui(x, CHI) ? { class: 'lui' } : {}, C.nomeBello(x))))) : suoi.map(x => el('i', { class: 'f' + x.fascia }, FASCE[x.fascia].slice(0, 3) + (x.con.length ? '+' + x.con.length : ''))),
-        filtro === 'suoi' && rip.includes(s) && el('em', {}, 'Riposo')));
+        tutti ? (c || []).map((a, f) => a.length > 0 && el('i', { class: `f${f} nomi` }, a.map(x => el('span', C.eLui(x, CHI) ? { class: 'lui' } : {}, C.nomeBello(x))))) : suoi.map(x => el('i', { class: 'f' + x.fascia }, FASCE[x.fascia].slice(0, 3) + (x.con.length ? '+' + x.con.length : '')))));
     }
     $('griglia').replaceChildren(...celle);
     $('legenda').replaceChildren(...FASCE.map((x, f) => el('span', {}, el('i', { class: 'f' + f }), x)), el('span', {}, el('i', { class: 'giro' }), C.nomeBello(CHI)));
@@ -120,33 +118,27 @@
     const suo = n.some(x => C.eLui(x, CHI)), altri = n.filter(x => !C.eLui(x, CHI));
     return el('span', { class: 'turno ' + (suo ? 'f' + f : 'altri') }, el('b', {}, `${FASCE[f]} ${C.orario(f)}`), el('span', {}, suo ? C.nomeBello(CHI) + (altri.length ? ' con ' + nomi(altri) : '') : n.length ? nomi(n) : 'Nessuno'));
   };
-  function agenda(tm, rip, g, prox) {
-    const tutti = filtro === 'tutti', v = tm, out = [], r = filtro === 'suoi' ? rip : []; let sett = '', fino = '';
-    const giorni = tutti ? Object.keys(dati.giorni).filter(s => s.startsWith(mese)).sort() : [...new Set([...v.map(x => x.data), ...r])].sort();
+  function agenda(tm, g, prox) {
+    const tutti = filtro === 'tutti', out = []; let sett = '';
+    const giorni = tutti ? Object.keys(dati.giorni).filter(s => s.startsWith(mese)).sort() : [...new Set(tm.map(x => x.data))].sort();
     const prima = mese === g.slice(0, 7) ? giorni.filter(s => s < g).length : 0;
     if (prima) out.push(el('button', { type: 'button', id: 'passati', su: () => { passati = !passati; mostra(); $('passati').focus(); } }, passati ? 'Nascondi i giorni passati' : 'Mostra i giorni passati'));
     for (const s of prima && !passati ? giorni.slice(prima) : giorni) {
       const lun = C.piu(s, -((C.giornoSett(s) + 6) % 7)), dom = C.piu(lun, 6);
       if (lun !== sett) { sett = lun; out.push(el('h3', {}, `Settimana ${art('dal', lun)} ${lun.slice(5, 7) !== dom.slice(5, 7) ? MESI[lun.slice(5, 7) - 1] + ' ' : ''}${art('al', dom)} ${MESI[dom.slice(5, 7) - 1]}`)); }
-      if (r.includes(s)) { // giorni di riposo di fila, nella stessa settimana, in una riga sola
-        if (s <= fino) continue;
-        fino = s; while (fino < dom && r.includes(C.piu(fino, 1))) fino = C.piu(fino, 1);
-        out.push(el('p', { class: 'riposo' + (fino < g ? ' passato' : '') }, el('b', {}, 'Riposo'), fino === s ? ` ${GIORNI[C.giornoSett(s)]} ${+s.slice(8)}` : ` da ${GIORNI[C.giornoSett(s)]} ${+s.slice(8)} a ${GIORNI[C.giornoSett(fino)]} ${+fino.slice(8)}`));
-        continue;
-      }
       out.push(el('button', { type: 'button', class: 'data' + (s < g ? ' passato' : s === g ? ' oggi' : ''), su: () => apri(s) },
         el('span', { class: 'quando' }, el('b', {}, String(+s.slice(8))), el('small', {}, s === g ? 'oggi' : GIORNI[C.giornoSett(s)])),
-        el('span', { class: 'cose' }, tutti ? dati.giorni[s].map((n, f) => riga(n, f)) : v.filter(x => x.data === s).map(x => el('span', { class: 'turno f' + x.fascia }, el('b', {}, `${FASCE[x.fascia]} ${C.orario(x.fascia)}`), el('span', {}, insieme(x.con)))))));
+        el('span', { class: 'cose' }, tutti ? dati.giorni[s].map((n, f) => riga(n, f)) : tm.filter(x => x.data === s).map(x => el('span', { class: 'turno f' + x.fascia }, el('b', {}, `${FASCE[x.fascia]} ${C.orario(x.fascia)}`), el('span', {}, insieme(x.con)))))));
     }
-    if (!giorni.length || (!tutti && !v.length)) {
+    if (!giorni.length) {
       out.push(el('p', { class: 'nota' }, tutti ? 'Nessun turno nel foglio per questo mese.' : `Nessun turno di ${C.nomeBello(CHI)} a ${nomeMese(mese)}.`));
-      if (!tutti && !tm.length && prox && !prox.data.startsWith(mese)) out.push(el('button', { type: 'button', su: () => vai(prox.data.slice(0, 7)) }, `Vai al prossimo turno: ${lunga(prox.data)}`));
+      if (!tutti && prox && !prox.data.startsWith(mese)) out.push(el('button', { type: 'button', su: () => vai(prox.data.slice(0, 7)) }, `Vai al prossimo turno: ${lunga(prox.data)}`));
     }
     $('agenda').replaceChildren(...out);
   }
-  function riepilogo(tm, rip) {
+  function riepilogo(tm) {
     const r = C.riepilogo(tm); $('riepilogo').hidden = !tm.length;
-    const voci = [['Turni', r.tot], ['Giorni di lavoro', r.giorni], ['Giorni di riposo', rip.length], ['Mattine', r.fasce[0]], ['Pomeriggi', r.fasce[1]], ['Notti', r.fasce[2]], ['Weekend e festivi', r.festivi], ['Condivisi', r.condivisi]];
+    const voci = [['Turni', r.tot], ['Giorni di lavoro', r.giorni], ['Mattine', r.fasce[0]], ['Pomeriggi', r.fasce[1]], ['Notti', r.fasce[2]], ['Weekend e festivi', r.festivi], ['Condivisi', r.condivisi]];
     $('riepilogo').replaceChildren(el('h2', {}, `Riepilogo di ${C.nomeBello(CHI)}, ${nomeMese(mese)}`), el('dl', {}, voci.map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, String(b))))),
       el('p', {}, r.con.length ? 'In turno più spesso con: ' + r.con.slice(0, 5).map(x => `${x.nome} (${x.n})`).join(', ') + '.' : 'Nessun turno condiviso in questo mese.'));
   }
@@ -156,7 +148,6 @@
     const cambio = suoi.length ? C.cambi(dati.giorni, CHI, s, suoi[0].fascia) : null, ult = suoi.length ? C.cambi(dati.giorni, CHI, s, suoi.at(-1).fascia) : null;
     $('gcorpo').replaceChildren(...[
       el('div', { class: 'riga' }, freccia(s, -1), el('h2', { id: 'gtit' }, maiusc(lunga(s))), freccia(s, 1)), C.festa(s) && el('p', { class: 'cambio' }, 'Festivo'),
-      C.riposi(dati.giorni, CHI).includes(s) && el('p', {}, dati.giorni[C.piu(s, -1)]?.[2].some(n => C.eLui(n, CHI)) ? `${C.nomeBello(CHI)}: riposo, la notte prima finisce alle 8.` : `${C.nomeBello(CHI)}: riposo tutto il giorno.`),
       ...(c ? c.map((n, f) => riga(n, f)) : [el('p', {}, 'Questo giorno non è ancora nel foglio.')]),
       cambio && el('p', { class: 'cambio' }, `Prima di ${C.nomeBello(CHI)}: ${elenco(cambio.prima)}. Dopo: ${elenco(ult.dopo)}.`),
       el('button', { type: 'button', su: () => $('giorno').close() }, 'Chiudi')].filter(Boolean));
