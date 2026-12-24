@@ -99,17 +99,18 @@
     $('titolo').textContent = nomeMese(mese);
     $('indietro').disabled = mese <= primo; $('avanti').disabled = mese >= fine;
     $('oggi').hidden = mese === g.slice(0, 7) || g.slice(0, 7) < primo || g.slice(0, 7) > fine;
-    const inizio = mese + '-01', vuoti = (C.giornoSett(inizio) + 6) % 7, n = C.distanza(inizio, altroMese(mese, 1) + '-01');
+    const tutti = filtro === 'tutti', inizio = mese + '-01', vuoti = (C.giornoSett(inizio) + 6) % 7, n = C.distanza(inizio, altroMese(mese, 1) + '-01');
     const celle = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'].map(x => el('span', {}, x));
     for (let i = 0; i < vuoti; i++) celle.push(el('span'));
     for (let i = 0; i < n; i++) {
       const s = C.piu(inizio, i), suoi = tm.filter(x => x.data === s), c = dati.giorni[s];
-      celle.push(el('button', { type: 'button', class: [C.festivo(s) && 'fest', s === g && 'oggi', !c && 'vuoto'].filter(Boolean).join(' '), 'aria-label': `${lunga(s)}${s === g ? ', oggi' : ''}: ${suoi.length ? suoi.map(x => `${FASCE[x.fascia]}, ${insieme(x.con)}`).join('; ') : rip.includes(s) ? 'riposo' : 'nessun turno'}`, su: () => apri(s) },
+      celle.push(el('button', { type: 'button', class: [C.festivo(s) && 'fest', s === g && 'oggi', !c && 'vuoto', suoi.length && 'suo'].filter(Boolean).join(' '), 'aria-label': `${lunga(s)}${s === g ? ', oggi' : ''}: ${tutti && c ? c.map((a, f) => `${FASCE[f]}, ${a.length ? nomi(a) : 'nessuno'}`).join('; ') : suoi.length ? suoi.map(x => `${FASCE[x.fascia]}, ${insieme(x.con)}`).join('; ') : rip.includes(s) ? 'riposo' : 'nessun turno'}`, su: () => apri(s) },
         el('span', { class: 'num' }, String(i + 1)),
-        suoi.map(x => el('i', { class: `f${x.fascia}${passa(x) ? '' : ' no'}` }, FASCE[x.fascia].slice(0, 3) + (x.con.length ? '+' + x.con.length : ''))),
+        tutti ? (c || []).map((a, f) => a.length > 0 && el('i', { class: `f${f} nomi` }, a.map(x => el('span', C.eLui(x, CHI) ? { class: 'lui' } : {}, C.nomeBello(x))))) : suoi.map(x => el('i', { class: `f${x.fascia}${passa(x) ? '' : ' no'}` }, FASCE[x.fascia].slice(0, 3) + (x.con.length ? '+' + x.con.length : ''))),
         filtro === 'suoi' && rip.includes(s) && el('em', {}, 'Riposo')));
     }
     $('griglia').replaceChildren(...celle);
+    $('legenda').replaceChildren(...FASCE.map((x, f) => el('span', {}, el('i', { class: 'f' + f }), x)), el('span', {}, el('i', { class: 'giro' }), C.nomeBello(CHI)));
   }
   function filtri() {
     const voci = [['tutti', 'Tutti'], ['suoi', C.nomeBello(CHI)], ['condivisi', 'Condivisi'], ['sola', 'Sola']];

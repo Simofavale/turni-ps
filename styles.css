@@ -43,6 +43,9 @@ section h2{font-size:22px;letter-spacing:-.01em}
 #griglia .oggi .num{background:var(--ink);color:var(--bg);font-weight:700}
 #griglia .vuoto{opacity:.4}
 #griglia i{font-style:normal;font-size:13px;font-weight:700;line-height:20px;white-space:nowrap;border-radius:6px;width:100%;text-align:center}
+#griglia .suo{border:0;box-shadow:inset 0 0 0 3px var(--ink)}
+#griglia .nomi{font-size:11px;letter-spacing:-.02em;font-weight:500;line-height:15px;padding:2px 3px;text-align:left}#griglia .nomi span{display:block;overflow:hidden;text-overflow:clip}#griglia .lui{font-weight:800}
+#legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--soft);margin-bottom:12px}#legenda span{display:flex;align-items:center;gap:6px}#legenda i{width:14px;height:14px;border-radius:4px}#legenda .giro{box-shadow:inset 0 0 0 3px var(--ink)}
 #griglia i.no,#agenda .no{opacity:.2}
 
 #filtri{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
@@ -82,6 +85,6 @@ dialog::backdrop{background:#0008}
 #gcorpo{padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
 #gcorpo h2{font-size:24px;line-height:1.15}#gcorpo h2::first-letter,#agenda .quando small::first-letter{text-transform:uppercase}
 .cambio{font-size:15px;color:var(--soft)}
-@media(max-width:600px){#filtri{flex-wrap:nowrap;gap:6px}#filtri button{flex:1 1 auto;padding:0 8px;font-size:16px}#griglia{gap:3px}#griglia button{padding-inline:1px}#griglia i{font-size:12px}#griglia em{font-size:12px;letter-spacing:-.02em}dialog{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}}
+@media(max-width:600px){#filtri{flex-wrap:nowrap;gap:6px}#filtri button{flex:1 1 auto;padding:0 8px;font-size:16px}#griglia{gap:3px}#griglia button{padding-inline:1px}#griglia i{font-size:12px}#griglia .nomi{font-size:10px;line-height:13px;padding:1px 2px;letter-spacing:-.03em}#griglia .suo{padding-inline:4px}#griglia em{font-size:12px;letter-spacing:-.02em}dialog{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}}
 @media(min-width:860px){#corpo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 48px}#riepilogo{grid-column:1/-1}#lista{grid-column:2;grid-row:1}#mese{grid-column:1}#griglia button{min-height:76px}}
 #menu{margin:0;width:min(360px,88%);height:100dvh;max-height:none;border-radius:0 20px 20px 0}
