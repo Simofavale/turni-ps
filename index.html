@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Turni PS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turni PS">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="testa">
+  <div class="largo">
+    <div class="riga"><h1>Turni PS</h1><button id="aggiorna" type="button">Aggiorna</button></div>
+    <div id="prossimo" aria-live="polite"></div>
+    <p id="stato" role="status">Leggo il foglio…</p>
+  </div>
+</header>
+<main class="largo">
+  <section id="collega" hidden>
+    <h2>Collega il foglio dei turni</h2>
+    <p>Incolla il link del foglio Google. Serve una volta sola su questo dispositivo.</p>
+    <form id="modulo"><label for="link">Link del foglio</label><input id="link" type="url" required autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…"><label for="cognome">Cognome nel foglio</label><input id="cognome" required autocomplete="off"><button>Collega</button><p id="errlink" role="alert"></p></form>
+  </section>
+  <section id="avvisi" hidden></section>
+  <section id="modifiche" hidden></section>
+  <div id="corpo" hidden>
+    <section id="mese" aria-label="Calendario">
+      <div class="riga"><button id="indietro" type="button" aria-label="Mese precedente">‹</button><h2 id="titolo"></h2><button id="avanti" type="button" aria-label="Mese successivo">›</button></div>
+      <div id="griglia"></div>
+      <button id="oggi" type="button">Vai a oggi</button>
+    </section>
+    <section id="lista" aria-label="Agenda">
+      <div id="filtri" role="group" aria-label="Filtra i turni"></div>
+      <div id="agenda"></div>
+    </section>
+    <section id="riepilogo" aria-label="Riepilogo del mese"></section>
+    <section id="calendario" aria-label="Calendario a cui iscriversi" hidden>
+      <h2>Turni nel Calendario Apple</h2>
+      <p>Iscriviti una volta: turni, orari e riposi si aggiornano da soli quando cambia il foglio.</p>
+      <div class="azioni"><a id="cal-apple">Aggiungi al Calendario Apple</a><button id="cal-copia" type="button">Copia il link</button></div>
+      <p id="cal-esito" role="status"></p>
+    </section>
+  </div>
+</main>
+<dialog id="giorno" aria-labelledby="gtit"><div id="gcorpo"></div></dialog>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
