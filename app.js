@@ -17,7 +17,7 @@
   const nomeMese = m => `${MESI[m.slice(5) - 1]} ${m.slice(0, 4)}`;
   const altroMese = (m, n) => { const d = new Date(Date.UTC(+m.slice(0, 4), m.slice(5) - 1 + n, 1)); return C.iso(d.getUTCFullYear(), d.getUTCMonth() + 1, 1).slice(0, 7); };
 
-  let foglio = '', dati = null, mese = '', filtro = mem.get('turni-filtro') || 'tutti', passati = false, errore = '', occupato = false, ultimo = 0;
+  let foglio = '', dati = null, mese = '', filtro = mem.get('turni-filtro') === 'suoi' ? 'suoi' : 'tutti', passati = false, errore = '', occupato = false, ultimo = 0;
   const K = () => `turni:${foglio}:${CHI}`;
   const idDa = s => (String(s).match(/\/d\/([\w-]{20,})/) || String(s).match(/^([\w-]{20,})$/) || [])[1] || '';
 
@@ -70,7 +70,6 @@
     const rip = C.riposi(dati.giorni, CHI).filter(s => s.startsWith(mese));
     griglia(tm, rip, g, primo, fine); filtri(); agenda(tm, rip, g, prox); riepilogo(tm, rip);
   }
-  const passa = x => filtro === 'tutti' || filtro === 'suoi' || (filtro === 'condivisi') === x.con.length > 0;
   const insieme = c => c.length ? 'Con ' + nomi(c) : 'Nessun altro in turno';
 
   function testata(t, p, g) {
@@ -106,14 +105,14 @@
       const s = C.piu(inizio, i), suoi = tm.filter(x => x.data === s), c = dati.giorni[s];
       celle.push(el('button', { type: 'button', class: [C.festivo(s) && 'fest', s === g && 'oggi', !c && 'vuoto', suoi.length && 'suo'].filter(Boolean).join(' '), 'aria-label': `${lunga(s)}${s === g ? ', oggi' : ''}: ${tutti && c ? c.map((a, f) => `${FASCE[f]}, ${a.length ? nomi(a) : 'nessuno'}`).join('; ') : suoi.length ? suoi.map(x => `${FASCE[x.fascia]}, ${insieme(x.con)}`).join('; ') : rip.includes(s) ? 'riposo' : 'nessun turno'}`, su: () => apri(s) },
         el('span', { class: 'num' }, String(i + 1)),
-        tutti ? (c || []).map((a, f) => a.length > 0 && el('i', { class: `f${f} nomi` }, a.map(x => el('span', C.eLui(x, CHI) ? { class: 'lui' } : {}, C.nomeBello(x))))) : suoi.map(x => el('i', { class: `f${x.fascia}${passa(x) ? '' : ' no'}` }, FASCE[x.fascia].slice(0, 3) + (x.con.length ? '+' + x.con.length : ''))),
+        tutti ? (c || []).map((a, f) => a.length > 0 && el('i', { class: `f${f} nomi` }, a.map(x => el('span', C.eLui(x, CHI) ? { class: 'lui' } : {}, C.nomeBello(x))))) : suoi.map(x => el('i', { class: 'f' + x.fascia }, FASCE[x.fascia].slice(0, 3) + (x.con.length ? '+' + x.con.length : ''))),
         filtro === 'suoi' && rip.includes(s) && el('em', {}, 'Riposo')));
     }
     $('griglia').replaceChildren(...celle);
     $('legenda').replaceChildren(...FASCE.map((x, f) => el('span', {}, el('i', { class: 'f' + f }), x)), el('span', {}, el('i', { class: 'giro' }), C.nomeBello(CHI)));
   }
   function filtri() {
-    const voci = [['tutti', 'Tutti'], ['suoi', C.nomeBello(CHI)], ['condivisi', 'Condivisi'], ['sola', 'Sola']];
+    const voci = [['tutti', 'Tutti'], ['suoi', C.nomeBello(CHI)]];
     $('filtri').replaceChildren(...voci.map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(filtro === k), su: () => { filtro = k; mem.set('turni-filtro', k); mostra(); $('filtri').querySelector('[aria-pressed=true]').focus(); } }, n)));
   }
   // Un turno del giorno, di chiunque: a colori quello della persona seguita
@@ -122,7 +121,7 @@
     return el('span', { class: 'turno ' + (suo ? 'f' + f : 'altri') }, el('b', {}, `${FASCE[f]} ${C.orario(f)}`), el('span', {}, suo ? C.nomeBello(CHI) + (altri.length ? ' con ' + nomi(altri) : '') : n.length ? nomi(n) : 'Nessuno'));
   };
   function agenda(tm, rip, g, prox) {
-    const tutti = filtro === 'tutti', v = tm.filter(passa), out = [], r = filtro === 'suoi' ? rip : []; let sett = '', fino = '';
+    const tutti = filtro === 'tutti', v = tm, out = [], r = filtro === 'suoi' ? rip : []; let sett = '', fino = '';
     const giorni = tutti ? Object.keys(dati.giorni).filter(s => s.startsWith(mese)).sort() : [...new Set([...v.map(x => x.data), ...r])].sort();
     const prima = mese === g.slice(0, 7) ? giorni.filter(s => s < g).length : 0;
     if (prima) out.push(el('button', { type: 'button', id: 'passati', su: () => { passati = !passati; mostra(); $('passati').focus(); } }, passati ? 'Nascondi i giorni passati' : 'Mostra i giorni passati'));
@@ -140,7 +139,7 @@
         el('span', { class: 'cose' }, tutti ? dati.giorni[s].map((n, f) => riga(n, f)) : v.filter(x => x.data === s).map(x => el('span', { class: 'turno f' + x.fascia }, el('b', {}, `${FASCE[x.fascia]} ${C.orario(x.fascia)}`), el('span', {}, insieme(x.con)))))));
     }
     if (!giorni.length || (!tutti && !v.length)) {
-      out.push(el('p', { class: 'nota' }, tutti ? 'Nessun turno nel foglio per questo mese.' : !tm.length ? `Nessun turno di ${C.nomeBello(CHI)} a ${nomeMese(mese)}.` : filtro === 'sola' ? 'Nessun turno da sola in questo mese.' : 'Nessun turno condiviso in questo mese.'));
+      out.push(el('p', { class: 'nota' }, tutti ? 'Nessun turno nel foglio per questo mese.' : `Nessun turno di ${C.nomeBello(CHI)} a ${nomeMese(mese)}.`));
       if (!tutti && !tm.length && prox && !prox.data.startsWith(mese)) out.push(el('button', { type: 'button', su: () => vai(prox.data.slice(0, 7)) }, `Vai al prossimo turno: ${lunga(prox.data)}`));
     }
     $('agenda').replaceChildren(...out);
