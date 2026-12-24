@@ -15,7 +15,7 @@
 <body>
 <header id="testa">
   <div class="largo">
-    <div class="riga"><h1>Turni PS</h1><button id="aggiorna" type="button">Aggiorna</button></div>
+    <div class="riga"><button id="menu-apri" type="button" aria-label="Menu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><h1>Turni PS</h1><button id="aggiorna" type="button">Aggiorna</button></div>
     <div id="prossimo" aria-live="polite"></div>
     <p id="stato" role="status">Leggo il foglio…</p>
   </div>
@@ -34,13 +34,6 @@
       <div id="griglia"></div>
       <button id="oggi" type="button">Vai a oggi</button>
     </section>
-    <section id="calendario" aria-label="Calendario a cui iscriversi" hidden>
-      <h2>Calendario su iPhone</h2>
-      <p>Solo i turni di <span id="cal-chi"></span>. Ti iscrivi una volta e si aggiorna da solo.</p>
-      <p id="cal-ok" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Collegato</p>
-      <div class="azioni"><a id="cal-apple">Collega al Calendario Apple</a><button id="cal-copia" type="button">Copia il link</button></div>
-      <p id="cal-esito" role="status"></p>
-    </section>
     <section id="lista" aria-label="Agenda">
       <div id="filtri" role="group" aria-label="Filtra i turni"></div>
       <div id="agenda"></div>
@@ -48,6 +41,15 @@
     <section id="riepilogo" aria-label="Riepilogo del mese"></section>
   </div>
 </main>
+<dialog id="menu" aria-labelledby="mtit">
+  <section id="calendario">
+    <div class="riga"><h2 id="mtit">Calendario su iPhone</h2><button id="menu-chiudi" type="button" aria-label="Chiudi il menu">✕</button></div>
+    <p>Solo i turni di <span id="cal-chi"></span>. Ti iscrivi una volta e si aggiorna da solo.</p>
+    <p id="cal-ok" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Collegato</p>
+    <div class="azioni"><a id="cal-apple">Collega al Calendario Apple</a><button id="cal-copia" type="button">Copia il link</button></div>
+    <p id="cal-esito" role="status"></p>
+  </section>
+</dialog>
 <dialog id="giorno" aria-labelledby="gtit"><div id="gcorpo"></div></dialog>
 <script src="core.js"></script>
 <script src="app.js"></script>

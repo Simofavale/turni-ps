@@ -191,7 +191,7 @@
     if (d) ricorda();
     controlla();
     $('cal-chi').textContent = C.nomeBello(CHI);
-    $('calendario').hidden = false; $('cal-apple').href = 'webcal://' + w;
+    $('menu-apri').hidden = false; $('cal-apple').href = 'webcal://' + w;
     $('cal-copia').addEventListener('click', async () => { ricorda(); try { await navigator.clipboard.writeText('https://' + w); $('cal-esito').textContent = 'Link copiato.'; } catch { $('cal-esito').textContent = 'https://' + w; } });
   }
 
@@ -207,7 +207,9 @@
   $('indietro').addEventListener('click', () => vai(altroMese(mese, -1)));
   $('avanti').addEventListener('click', () => vai(altroMese(mese, 1)));
   $('oggi').addEventListener('click', () => vai(oggi().slice(0, 7)));
-  $('giorno').addEventListener('click', e => { if (e.target === $('giorno')) $('giorno').close(); });
+  $('menu-apri').addEventListener('click', () => $('menu').showModal());
+  $('menu-chiudi').addEventListener('click', () => $('menu').close());
+  for (const k of ['giorno', 'menu']) $(k).addEventListener('click', e => { if (e.target === $(k)) $(k).close(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ultimo > 60e3) leggiFoglio(); });
   setInterval(() => { if (!document.hidden) leggiFoglio(); }, OGNI);
   const q = new URLSearchParams(location.search), m = mem.get('turni-foglio') || [];
