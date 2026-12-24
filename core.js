@@ -142,7 +142,7 @@
     return Object.keys(giorni).sort().filter(s => mesi.has(s.slice(0, 7)) && !lavora.has(s) && giorni[s].some(c => c.length));
   }
 
-  // Calendario iCalendar: turni con orario, riposi per tutta la giornata
+  // Calendario iCalendar: solo i turni, con orario
   function ics(giorni, chi, adesso) {
     const g = s => s.replace(/-/g, ''), testo = s => s.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
     const elenco = a => a === null ? 'non ancora nel foglio' : a.length ? a.map(nomeBello).join(' e ') : 'nessuno';
@@ -153,10 +153,9 @@
       const [a, b] = ORE[t.fascia], c = cambi(giorni, chi, t.data, t.fascia);
       evento(`${t.data}-${t.fascia}`, [
         `DTSTART;TZID=Europe/Rome:${g(t.data)}T${due(a)}0000`, `DTEND;TZID=Europe/Rome:${g(b > a ? t.data : piu(t.data, 1))}T${due(b)}0000`,
-        'SUMMARY:' + testo(FASCE[t.fascia] + (t.con.length ? ' con ' + elenco(t.con) : '')),
+        'SUMMARY:' + testo('PS ' + FASCE[t.fascia] + (t.con.length ? ' con ' + elenco(t.con) : '')),
         'DESCRIPTION:' + testo(`${t.con.length ? 'Con ' + elenco(t.con) : 'Nessun altro in turno'}\nPrima: ${elenco(c.prima)}\nDopo: ${elenco(c.dopo)}`)]);
     }
-    for (const s of riposi(giorni, chi)) evento(s + '-r', ['DTSTART;VALUE=DATE:' + g(s), 'DTEND;VALUE=DATE:' + g(piu(s, 1)), 'SUMMARY:Riposo', 'TRANSP:TRANSPARENT']);
     r.push('END:VCALENDAR');
     // righe di 75 byte al massimo (le lettere accentate valgono di più)
     return r.map(x => { const o = []; let c = '', n = 0; for (const y of x) { const k = y.charCodeAt(0) > 127 ? 4 : 1; if (n + k > 74) { o.push(c); c = ' '; n = 1; } c += y; n += k; } return [...o, c].join('\r\n'); }).join('\r\n') + '\r\n';
