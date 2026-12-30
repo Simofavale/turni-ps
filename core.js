@@ -139,16 +139,23 @@
   // Calendario iCalendar: solo i turni, con orario
   function ics(giorni, chi, adesso) {
     const g = s => s.replace(/-/g, ''), testo = s => s.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
-    const elenco = a => a === null ? 'non ancora nel foglio' : a.length ? a.map(nomeBello).join(' e ') : 'nessuno';
+    const elenco = a => a.length ? a.map(nomeBello).join(' e ') : 'nessuno';
     const stamp = adesso.toISOString().replace(/[-:]|\.\d+/g, ''), r = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Turni//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Turni PS', 'X-WR-TIMEZONE:Europe/Rome', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
       'BEGIN:VTIMEZONE', 'TZID:Europe/Rome', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19810329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT', 'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19961027T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'];
     const evento = (uid, righe) => r.push('BEGIN:VEVENT', `UID:${uid}@turni-${chi.toLowerCase()}`, 'DTSTAMP:' + stamp, ...righe, 'END:VEVENT');
-    for (const t of turni(giorni, chi)) {
-      const [a, b] = ORE[t.fascia], c = cambi(giorni, chi, t.data, t.fascia);
+    const suoi = turni(giorni, chi), trova = (d, f) => suoi.find(x => x.data === d && x.fascia === f);
+    for (const t of suoi) {
+      if (t.fascia === 1 && trova(t.data, 0)) continue; // già dentro «PS Giorno»
+      const pom = t.fascia === 0 && trova(t.data, 1);
+      const con = pom ? [...new Map([...t.con, ...pom.con].map(n => [chiave(n), n])).values()] : t.con;
+      const uguali = !pom || [t, pom].every(x => x.con.length === con.length);
+      // la notte si ferma alle 23:59, così nell'agenda non occupa due giorni
+      const fine = t.fascia === 2 ? '2359' : due(ORE[pom ? 1 : t.fascia][1]) + '00';
+      const chiC = !con.length ? 'Nessun altro in turno' : uguali ? 'Con ' + elenco(con) : `Mattino con: ${elenco(t.con)}\nPomeriggio con: ${elenco(pom.con)}`;
       evento(`${t.data}-${t.fascia}`, [
-        `DTSTART;TZID=Europe/Rome:${g(t.data)}T${due(a)}0000`, `DTEND;TZID=Europe/Rome:${g(b > a ? t.data : piu(t.data, 1))}T${due(b)}0000`,
-        'SUMMARY:' + testo('PS ' + FASCE[t.fascia] + (t.con.length ? ' con ' + elenco(t.con) : '')),
-        'DESCRIPTION:' + testo(`${t.con.length ? 'Con ' + elenco(t.con) : 'Nessun altro in turno'}\nPrima: ${elenco(c.prima)}\nDopo: ${elenco(c.dopo)}`)]);
+        `DTSTART;TZID=Europe/Rome:${g(t.data)}T${due(ORE[t.fascia][0])}0000`, `DTEND;TZID=Europe/Rome:${g(t.data)}T${fine}00`,
+        'SUMMARY:' + testo('PS ' + (pom ? 'Giorno' : FASCE[t.fascia]) + (con.length ? ' con ' + elenco(con) : '')),
+        'DESCRIPTION:' + testo(`${chiC}${t.fascia === 2 ? '\nFinisce alle 8 del giorno dopo' : ''}`)]);
     }
     r.push('END:VCALENDAR');
     // righe di 75 byte al massimo (le lettere accentate valgono di più)
